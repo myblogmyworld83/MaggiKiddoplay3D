@@ -19,15 +19,19 @@ android {
 
     signingConfigs {
         release {
-            def storeFilePath = System.getenv("KEYSTORE_PATH")
-            def storePassword = System.getenv("KEYSTORE_PASSWORD")
-            def keyAlias = System.getenv("KEY_ALIAS")
-            def keyPassword = System.getenv("KEY_PASSWORD")
-            if (storeFilePath != null && new File(storeFilePath).exists() && storePassword != null) {
-                storeFile file(storeFilePath)
-                storePassword storePassword
-                keyAlias keyAlias
-                keyPassword keyPassword
+            def signingStorePath = System.getenv("KEYSTORE_PATH")
+            def signingStorePassword = System.getenv("KEYSTORE_PASSWORD")
+            def signingKeyAlias = System.getenv("KEY_ALIAS")
+            def signingKeyPassword = System.getenv("KEY_PASSWORD")
+            if (signingStorePath != null &&
+                new File(signingStorePath).exists() &&
+                signingStorePassword != null &&
+                signingKeyAlias != null &&
+                signingKeyPassword != null) {
+                storeFile file(signingStorePath)
+                storePassword signingStorePassword
+                keyAlias signingKeyAlias
+                keyPassword signingKeyPassword
             }
         }
     }
