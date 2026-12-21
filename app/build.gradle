@@ -37,7 +37,7 @@ android {
             if (System.getenv("KEYSTORE_PATH") != null && new File(System.getenv("KEYSTORE_PATH")).exists()) {
                 signingConfig signingConfigs.release
             } else {
-                signingConfig signingConfigs.debug
+                throw new GradleException("Release signing is missing: configure KEYSTORE_BASE64 and the release signing secrets")
             }
         }
         debug {
