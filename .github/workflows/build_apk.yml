@@ -37,12 +37,41 @@ jobs:
           chmod +x ./gradlew
 
       - name: Decode Release Keystore (optional)
-        if: ${{ env.KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          echo "$KEYSTORE_BASE64" | base64 --decode > "${{ github.workspace }}/release.jks"
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "::error::KEYSTORE_BASE64 secret is missing"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "${{ github.workspace }}/release.jks"
+          test -s "${{ github.workspace }}/release.jks"
           echo "KEYSTORE_PATH=${{ github.workspace }}/release.jks" >> $GITHUB_ENV
+
+      - name: Validate Release Signing Credentials
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for secret_name in KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!secret_name:-}" ]; then
+              echo "::error::$secret_name secret is missing"
+              exit 1
+            fi
+          done
+          if ! keytool -exportcert -rfc \
+            -keystore "$KEYSTORE_PATH" \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -alias "$KEY_ALIAS" \
+            -file /tmp/release-signing-cert.pem >/dev/null 2>&1; then
+            echo "::error::Release signing credentials do not match the decoded keystore"
+            exit 1
+          fi
+          echo "Release signing keystore, alias, and passwords validated"
 
       - name: Build Debug APK (for direct install)
         run: ./gradlew assembleDebug --no-daemon --stacktrace

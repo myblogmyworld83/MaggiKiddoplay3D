@@ -32,5 +32,6 @@ An offline Android educational app featuring 100% original 3D Pixar-style illust
 
 ## Before Publishing on Google Play Console
 - Add your Release Signing Key secrets in **Settings → Secrets and variables → Actions**: `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`.
+- The workflow validates the keystore, alias, and both passwords before building the release AAB. A password mismatch will stop the build with `Release signing credentials do not match the decoded keystore`.
 - Enable GitHub Pages under **Settings → Pages → Branch: main /docs** to host `privacy.html` as your Privacy Policy URL.
 - Upload `store_assets/ic_playstore_512.png` as your 512×512 Play Store app icon.
