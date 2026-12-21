@@ -176,8 +176,8 @@ html, body {
 }
 .speech-bubble {
   position: absolute;
-  left: 96px;
-  top: 2px;
+  right: 102px;
+  top: 10px;
   white-space: nowrap;
   background: #fff;
   color: #0c4a6e;
@@ -224,9 +224,9 @@ html, body {
 .world-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   grid-template-rows: repeat(3, 1fr);
-  gap: 10px;
+  gap: 9px;
   min-height: 0;
   padding-bottom: 4px;
 }
@@ -908,9 +908,9 @@ html, body {
 .trophy-grid {
   flex: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  max-width: 780px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  max-width: 920px;
   width: 100%;
   margin: 0 auto;
 }
@@ -1063,4 +1063,164 @@ html, body {
   .match-tile img { width: 48px; height: 48px; }
   .odd-card { height: 112px; }
   .odd-card img { width: 78px; height: 78px; }
+}
+
+
+/* ---------- 10. MEMORY FLIP ---------- */
+.memory-grid {
+  display: grid;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  max-width: 640px;
+}
+.memory-grid.cols-2 { grid-template-columns: repeat(2, 130px); }
+.memory-grid.cols-3 { grid-template-columns: repeat(3, 126px); }
+.memory-grid.cols-4 { grid-template-columns: repeat(4, 118px); }
+.mem-card {
+  height: 112px;
+  perspective: 600px;
+  cursor: pointer;
+}
+.mem-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.36s cubic-bezier(.22,1.15,.5,1);
+}
+.mem-card.flipped .mem-inner,
+.mem-card.matched .mem-inner { transform: rotateY(180deg); }
+.mem-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  border-radius: 20px;
+  border: 4px solid #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 0 rgba(0,0,0,0.18);
+}
+.mem-front {
+  background: linear-gradient(135deg, #f472b6, #8b5cf6);
+  color: #fff;
+  font-size: 38px;
+  font-weight: 900;
+  text-shadow: 0 3px 0 rgba(0,0,0,0.22);
+}
+.mem-back {
+  background: #fff;
+  transform: rotateY(180deg);
+}
+.mem-back img { width: 82px; height: 82px; object-fit: contain; pointer-events: none; }
+.mem-card.matched .mem-back { border-color: #22c55e; background: #dcfce7; }
+
+/* ---------- 11. LETTER & NUMBER TRACING ---------- */
+.trace-wrap {
+  position: relative;
+  width: 320px;
+  height: 248px;
+  background: #fff;
+  border: 5px solid #38bdf8;
+  border-radius: 26px;
+  box-shadow: 0 10px 22px rgba(0,0,0,0.2);
+  overflow: hidden;
+  touch-action: none;
+}
+.trace-guide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 185px;
+  font-weight: 900;
+  color: rgba(148, 163, 184, 0.34);
+  -webkit-text-stroke: 4px #94a3b8;
+  pointer-events: none;
+  line-height: 1;
+}
+.trace-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  cursor: crosshair;
+  touch-action: none;
+}
+.trace-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.trace-meter {
+  width: 140px;
+  height: 16px;
+  background: rgba(255,255,255,0.65);
+  border-radius: 999px;
+  border: 2px solid #fff;
+  overflow: hidden;
+}
+.trace-meter-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #4ade80, #22c55e);
+  transition: width 0.15s ease;
+}
+
+/* ---------- 12. WORD BUILDER ---------- */
+.word-hero-img {
+  width: 118px;
+  height: 118px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(0,0,0,0.2));
+}
+.word-slots-row {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.word-slot {
+  width: 62px;
+  height: 66px;
+  background: #fef9c3;
+  border: 4px dashed #f59e0b;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 34px;
+  font-weight: 900;
+  color: #0f172a;
+}
+.word-slot.filled {
+  background: #dcfce7;
+  border-style: solid;
+  border-color: #22c55e;
+  color: #15803d;
+}
+.letter-tile-btn {
+  width: 62px;
+  height: 62px;
+  border: 4px solid #fff;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #38bdf8, #0284c7);
+  color: #fff;
+  font-size: 30px;
+  font-weight: 900;
+  box-shadow: 0 5px 0 #075985;
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+.letter-tile-btn:active { transform: translateY(3px); }
+.letter-tile-btn.used { opacity: 0.22; pointer-events: none; }
+.letter-tile-btn.wrong { animation: shake 0.32s ease; background: linear-gradient(180deg, #f87171, #dc2626); }
+
+@media (max-width: 900px) {
+  .world-icon-wrap { width: 52px; height: 52px; }
+  .world-icon-wrap img { width: 44px; height: 44px; }
+  .world-title { font-size: 13px; }
+  .world-meta { font-size: 10px; }
 }

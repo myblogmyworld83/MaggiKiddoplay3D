@@ -1,4 +1,4 @@
-// KiddoPlay 3D — 9 Activity Worlds x 12 Levels = 108 Playable 3D Activities
+// KiddoPlay 3D — 12 Activity Worlds x 12 Levels = 144 Playable 3D Activities
 // 100% original content & bundled 3D Pixar-style WebP assets.
 
 window.WORLDS = [
@@ -90,6 +90,36 @@ window.WORLDS = [
     icon: "assets/grapes.webp",
     bg: "meadow",
     gradient: "linear-gradient(135deg, #10b981, #047857)",
+    badge: "12 Levels"
+  },
+  {
+    id: "memory",
+    title: "Memory Flip",
+    banner: "FIND THE MATCHING PAIRS",
+    desc: "Flip 3D cards to match pairs!",
+    icon: "assets/dolphin.webp",
+    bg: "meadow",
+    gradient: "linear-gradient(135deg, #a855f7, #7e22ce)",
+    badge: "12 Levels"
+  },
+  {
+    id: "tracing",
+    title: "Trace ABC & 123",
+    banner: "TRACE WITH YOUR FINGER",
+    desc: "Draw letters & numbers in rainbow!",
+    icon: "assets/strawberry.webp",
+    bg: "wood",
+    gradient: "linear-gradient(135deg, #f43f5e, #be123c)",
+    badge: "12 Levels"
+  },
+  {
+    id: "words",
+    title: "Word Builder",
+    banner: "SPELL THE 3D PICTURE WORD",
+    desc: "Tap letters to spell simple words!",
+    icon: "assets/cat.webp",
+    bg: "meadow",
+    gradient: "linear-gradient(135deg, #14b8a6, #0f766e)",
     badge: "12 Levels"
   }
 ];
@@ -312,6 +342,54 @@ window.ACTIVITIES = {
     { mode: "add", a: 3, b: 2, img: "bee", choices: [4, 5, 6], speak: "3 bees plus 2 bees equals how many?" },
     { mode: "pattern", seq: ["grapes", "apple", "apple", "grapes", "apple"], answer: "apple", choices: ["apple", "grapes", "pepper"], speak: "Complete the fruit pattern!" },
     { mode: "add", a: 4, b: 2, img: "duck", choices: [5, 6, 7], speak: "4 ducks plus 2 ducks equals how many?" }
+  ],
+
+  // 10. MEMORY FLIP (12 Levels — 2 to 4 pairs)
+  memory: [
+    { pairs: ["apple", "duck"], speak: "Flip the cards to find the matching apple and duck!" },
+    { pairs: ["frog", "bunny"], speak: "Find the matching frog and bunny!" },
+    { pairs: ["bee", "honey"], speak: "Match the honey bee and honey jar!" },
+    { pairs: ["cat", "penguin", "strawberry"], speak: "Flip and match all three pairs!" },
+    { pairs: ["turtle", "dolphin", "watermelon"], speak: "Find the turtle, dolphin, and watermelon pairs!" },
+    { pairs: ["ladybug", "pepper", "grapes"], speak: "Match all three pairs!" },
+    { pairs: ["fire", "ice", "ball"], speak: "Find the fire, ice, and ball pairs!" },
+    { pairs: ["ant", "rduck", "trophy"], speak: "Match the ant, duck, and trophy!" },
+    { pairs: ["apple", "frog", "cat", "duck"], speak: "Super memory! Match all four pairs!" },
+    { pairs: ["bunny", "penguin", "bee", "strawberry"], speak: "Find all four animal and fruit pairs!" },
+    { pairs: ["dolphin", "turtle", "watermelon", "grapes"], speak: "Match four pairs!" },
+    { pairs: ["trophy", "honey", "ladybug", "fire"], speak: "Final memory champion challenge!" }
+  ],
+
+  // 11. TRACE ABC & 123 (12 Levels)
+  tracing: [
+    { ch: "A", hint: "A for Apple", img: "apple", speak: "Trace the letter A with your finger!" },
+    { ch: "B", hint: "B for Bee", img: "bee", speak: "Trace the letter B!" },
+    { ch: "C", hint: "C for Cat", img: "cat", speak: "Trace the letter C!" },
+    { ch: "D", hint: "D for Duck", img: "duck", speak: "Trace the letter D!" },
+    { ch: "E", hint: "E is fun!", img: "trophy", speak: "Trace the letter E!" },
+    { ch: "F", hint: "F for Frog", img: "frog", speak: "Trace the letter F!" },
+    { ch: "1", hint: "Number One", img: "honey", speak: "Trace number 1!" },
+    { ch: "2", hint: "Number Two", img: "duck", speak: "Trace number 2!" },
+    { ch: "3", hint: "Number Three", img: "apple", speak: "Trace number 3!" },
+    { ch: "4", hint: "Number Four", img: "frog", speak: "Trace number 4!" },
+    { ch: "5", hint: "Number Five", img: "bee", speak: "Trace number 5!" },
+    { ch: "O", hint: "Circle O", img: "ball", speak: "Trace a big circle O!" }
+  ],
+
+  // 12. WORD BUILDER (12 Levels)
+  words: [
+    { word: "CAT", img: "cat", extras: ["B", "S"], speak: "Spell CAT!" },
+    { word: "BEE", img: "bee", extras: ["A", "D"], speak: "Spell BEE!" },
+    { word: "ANT", img: "ant", extras: ["O", "P"], speak: "Spell ANT!" },
+    { word: "ICE", img: "ice", extras: ["M", "U"], speak: "Spell ICE!" },
+    { word: "DUCK", img: "duck", extras: ["B", "L"], speak: "Spell DUCK!" },
+    { word: "FROG", img: "frog", extras: ["P", "T"], speak: "Spell FROG!" },
+    { word: "BALL", img: "ball", extras: ["C", "D"], speak: "Spell BALL!" },
+    { word: "FIRE", img: "fire", extras: ["H", "T"], speak: "Spell FIRE!" },
+    { word: "APPLE", img: "apple", extras: ["B", "M"], speak: "Spell APPLE!" },
+    { word: "HONEY", img: "honey", extras: ["S", "R"], speak: "Spell HONEY!" },
+    { word: "BUNNY", img: "bunny", extras: ["C", "T"], speak: "Spell BUNNY!" },
+    { word: "GRAPE", img: "grapes", extras: ["M", "O"], speak: "Spell GRAPE!" }
   ]
 };
 
