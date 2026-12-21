@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MaggiKiddoplay3D — 108 Kids Learning Activities</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app" class="app-root">
+    <!-- Persistent Top HUD -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <button id="btn-back" class="icon-btn back-btn hidden" aria-label="Back">←</button>
+        <div id="brand-badge" class="brand-badge">
+          <img src="assets/mascot_thumb.webp" alt="Leo" class="brand-mini-mascot" />
+          <span class="brand-title">MaggiKiddoplay<span>3D</span></span>
+        </div>
+        <div id="level-pill" class="level-pill hidden">Level 1 / 12</div>
+      </div>
+
+      <div class="hud-center">
+        <h1 id="top-title" class="top-title hidden">Activity</h1>
+      </div>
+
+      <div class="hud-right">
+        <button id="btn-stars" class="stat-pill" aria-label="Trophy Room">
+          <span class="star-icon">★</span>
+          <span id="total-stars">0</span>
+        </button>
+        <button id="btn-sound" class="icon-btn" aria-label="Sound">🔊</button>
+        <button id="btn-parents" class="icon-btn" aria-label="Parents">⚙</button>
+      </div>
+    </header>
+
+    <!-- HOME / WORLD LOBBY -->
+    <main id="screen-home" class="screen screen-meadow active">
+      <div class="home-hero">
+        <div class="mascot-dock">
+          <img src="assets/mascot_thumb.webp" alt="Leo the Cub" class="hero-mascot float-anim" />
+          <div class="speech-bubble" id="mascot-speech">Hi! Pick a 3D game!</div>
+        </div>
+        <div class="hero-copy">
+          <div class="ribbon-pill">108+ OFFLINE 3D ACTIVITIES</div>
+          <h2 class="hero-heading">Learn &amp; Play <span>3D!</span></h2>
+          <p class="hero-sub">No Ads • Kid Safe • Ages 2 to 7</p>
+        </div>
+      </div>
+
+      <section id="world-grid" class="world-grid" aria-label="Activity Worlds"></section>
+    </main>
+
+    <!-- LEVEL SELECTOR (12 levels per world) -->
+    <main id="screen-levels" class="screen screen-meadow">
+      <div class="levels-header">
+        <img id="levels-mascot" src="assets/mascot_thumb.webp" alt="Leo" class="levels-mascot float-anim" />
+        <div>
+          <h2 id="levels-world-title" class="levels-title">Missing Numbers</h2>
+          <p id="levels-world-desc" class="levels-sub">12 fun progressive levels</p>
+        </div>
+      </div>
+      <div id="levels-grid" class="levels-grid"></div>
+    </main>
+
+    <!-- ACTIVE GAMEPLAY STAGE -->
+    <main id="screen-game" class="screen screen-meadow">
+      <div class="game-layout">
+        <div class="game-mascot-col">
+          <img id="game-mascot" src="assets/mascot_thumb.webp" alt="Leo" class="game-mascot" />
+          <button id="btn-speak" class="speak-pill" aria-label="Repeat instruction">🔊 Listen</button>
+        </div>
+        <div id="game-stage" class="game-stage"></div>
+      </div>
+      <div class="bottom-banner">
+        <span id="bottom-banner-text">FILL THE MISSING NUMBERS</span>
+      </div>
+    </main>
+
+    <!-- TROPHY & STICKER ROOM -->
+    <main id="screen-trophies" class="screen screen-meadow">
+      <div class="trophy-header">
+        <img src="assets/trophy.webp" alt="Trophy" class="trophy-hero-img" />
+        <div>
+          <h2 class="levels-title">Sticker &amp; Trophy Room</h2>
+          <p id="trophy-summary" class="levels-sub">Earn stars across all 108 activities!</p>
+        </div>
+      </div>
+      <div id="trophy-grid" class="trophy-grid"></div>
+    </main>
+
+    <!-- WIN CELEBRATION OVERLAY -->
+    <div id="win-overlay" class="overlay hidden">
+      <div class="confetti-layer" id="confetti-layer"></div>
+      <div class="win-card">
+        <img src="assets/mascot_jump.webp" alt="Yay!" class="win-mascot" />
+        <div class="win-stars">★ ★ ★</div>
+        <h2 id="win-title" class="win-title">Awesome Job!</h2>
+        <p id="win-sub" class="win-sub">You completed this level!</p>
+        <div class="win-actions">
+          <button id="btn-win-replay" class="candy-btn blue">↻ Replay</button>
+          <button id="btn-win-next" class="candy-btn green">Next Level →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PARENTAL GATE / SETTINGS OVERLAY -->
+    <div id="parent-overlay" class="overlay hidden">
+      <div class="modal-card">
+        <button id="btn-close-parent" class="modal-close">✕</button>
+        <div id="parent-gate-view">
+          <h2 class="modal-title">For Parents Only</h2>
+          <p class="modal-sub">Solve this quick sum to open Settings:</p>
+          <div id="gate-question" class="gate-question">7 + 5 = ?</div>
+          <div id="gate-options" class="gate-options"></div>
+          <p id="gate-error" class="gate-error"></p>
+        </div>
+        <div id="parent-settings-view" class="hidden">
+          <h2 class="modal-title">Parent Settings</h2>
+          <p class="modal-sub">MaggiKiddoplay3D runs 100% offline with zero ads and zero data collection.</p>
+          <div class="settings-list">
+            <div class="setting-row">
+              <span>Voice Narration (TTS)</span>
+              <button id="toggle-tts" class="candy-btn small green">ON</button>
+            </div>
+            <div class="setting-row">
+              <span>Sound Effects</span>
+              <button id="toggle-sfx" class="candy-btn small green">ON</button>
+            </div>
+            <div class="setting-row">
+              <span>Activities Completed</span>
+              <strong id="parent-progress">0 / 108</strong>
+            </div>
+          </div>
+          <div class="win-actions" style="margin-top:16px;">
+            <button id="btn-reset-progress" class="candy-btn pink small">Reset All Progress</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Feedback -->
+    <div id="toast" class="toast hidden"></div>
+  </div>
+
+  <script src="activities.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
