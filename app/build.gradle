@@ -23,7 +23,11 @@ android {
             def storePassword = System.getenv("KEYSTORE_PASSWORD")
             def keyAlias = System.getenv("KEY_ALIAS")
             def keyPassword = System.getenv("KEY_PASSWORD")
-            if (storeFilePath != null && new File(storeFilePath).exists()) {
+            if (storeFilePath != null &&
+                new File(storeFilePath).exists() &&
+                storePassword != null && !storePassword.trim().isEmpty() &&
+                keyAlias != null && !keyAlias.trim().isEmpty() &&
+                keyPassword != null && !keyPassword.trim().isEmpty()) {
                 storeFile file(storeFilePath)
                 storePassword storePassword
                 keyAlias keyAlias
