@@ -20,11 +20,14 @@ android {
     signingConfigs {
         release {
             def storeFilePath = System.getenv("KEYSTORE_PATH")
+            def storePassword = System.getenv("KEYSTORE_PASSWORD")
+            def keyAlias = System.getenv("KEY_ALIAS")
+            def keyPassword = System.getenv("KEY_PASSWORD")
             if (storeFilePath != null && new File(storeFilePath).exists()) {
                 storeFile file(storeFilePath)
-                storePassword System.getenv("KEYSTORE_PASSWORD")
-                keyAlias System.getenv("KEY_ALIAS")
-                keyPassword System.getenv("KEY_PASSWORD")
+                storePassword storePassword
+                keyAlias keyAlias
+                keyPassword keyPassword
             }
         }
     }
@@ -34,11 +37,7 @@ android {
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (System.getenv("KEYSTORE_PATH") != null && new File(System.getenv("KEYSTORE_PATH")).exists()) {
-                signingConfig signingConfigs.release
-            } else {
-                signingConfig signingConfigs.debug
-            }
+            signingConfig signingConfigs.release
         }
         debug {
             applicationIdSuffix ".debug"
@@ -52,6 +51,22 @@ android {
     }
     kotlinOptions {
         jvmTarget = '17'
+    }
+}
+
+gradle.taskGraph.whenReady { graph ->
+    def releaseTasks = graph.allTasks.findAll { it.name.toLowerCase().contains("releas") }
+    if (!releaseTasks.empty) {
+        def storeFilePath = System.getenv("KEYSTORE_PATH")
+        def storePassword = System.getenv("KEYSTORE_PASSWORD")
+        def keyAlias = System.getenv("KEY_ALIAS")
+        def keyPassword = System.getenv("KEY_PASSWORD")
+        if (storeFilePath == null || !new File(storeFilePath).exists()) {
+            throw new GradleException("Release signing keystore is missing. Set KEYSTORE_BASE64 in GitHub Actions secrets.")
+        }
+        if (!storePassword || !keyAlias || !keyPassword) {
+            throw new GradleException("Release signing secrets are incomplete. Set KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD.")
+        }
     }
 }
 
