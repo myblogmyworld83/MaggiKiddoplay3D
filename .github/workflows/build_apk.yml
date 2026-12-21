@@ -53,11 +53,26 @@ jobs:
           test -n "$KEY_ALIAS" || { echo "::error::KEY_ALIAS secret is missing"; exit 1; }
           test -n "$KEY_PASSWORD" || { echo "::error::KEY_PASSWORD secret is missing"; exit 1; }
           test -f "${{ github.workspace }}/release.jks" || { echo "::error::KEYSTORE_BASE64 secret is missing or invalid"; exit 1; }
-          keytool -list \
+          if ! keytool -list \
             -keystore "${{ github.workspace }}/release.jks" \
             -storepass "$KEYSTORE_PASSWORD" \
-            -alias "$KEY_ALIAS" \
-            >/dev/null
+            -alias "$KEY_ALIAS" >/dev/null 2>&1; then
+            echo "::error::KEYSTORE_PASSWORD or KEY_ALIAS does not match the release keystore"
+            exit 1
+          fi
+          if ! keytool -importkeystore \
+            -srckeystore "${{ github.workspace }}/release.jks" \
+            -srcstorepass "$KEYSTORE_PASSWORD" \
+            -srcalias "$KEY_ALIAS" \
+            -srckeypass "$KEY_PASSWORD" \
+            -destkeystore /tmp/release-validation.p12 \
+            -deststorepass validation-only \
+            -destkeypass validation-only \
+            -deststoretype PKCS12 \
+            -noprompt >/dev/null 2>&1; then
+            echo "::error::KEY_PASSWORD or KEY_ALIAS does not match the private key"
+            exit 1
+          fi
 
       - name: Build Debug APK (for direct install)
         run: ./gradlew assembleDebug --no-daemon --stacktrace
