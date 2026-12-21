@@ -13,6 +13,7 @@
   let currentWorld = null;
   let currentLevelIdx = 0;
   let lastSpeakText = "Hi! Pick a 3D game to play!";
+  let activeCat = "all";
   let audioCtx = null;
 
   // ---------- Storage ----------
@@ -143,7 +144,7 @@
     document.getElementById("toggle-tts").className = `candy-btn small ${state.tts ? "green" : "pink"}`;
     document.getElementById("toggle-sfx").textContent = state.sfx ? "ON" : "OFF";
     document.getElementById("toggle-sfx").className = `candy-btn small ${state.sfx ? "green" : "pink"}`;
-    document.getElementById("parent-progress").textContent = `${totalDone()} / 144`;
+    document.getElementById("parent-progress").textContent = `${totalDone()} / 264`;
   }
 
   function setScreen(name) {
@@ -167,7 +168,7 @@
   function renderHome() {
     const grid = document.getElementById("world-grid");
     grid.innerHTML = "";
-    window.WORLDS.forEach(w => {
+    window.WORLDS.filter(w => activeCat === "all" || (activeCat === "math" ? w.cat === "math" : w.cat !== "math")).forEach(w => {
       const done = worldDoneCount(w.id);
       const pct = Math.round((done / 12) * 100);
       const card = document.createElement("button");
@@ -254,7 +255,7 @@
   function renderTrophies() {
     document.getElementById("top-title").textContent = "Trophy Room";
     document.getElementById("trophy-summary").textContent =
-      `${totalDone()} of 144 activities completed • ${totalStars()} / 432 Stars!`;
+      `${totalDone()} of 264 activities completed • ${totalStars()} / 792 Stars!`;
     const grid = document.getElementById("trophy-grid");
     grid.innerHTML = "";
     window.WORLDS.forEach(w => {
@@ -359,6 +360,16 @@
       case "memory": renderMemory(stage, data); break;
       case "tracing": renderTracing(stage, data); break;
       case "words": renderWords(stage, data); break;
+      case "addition":
+      case "subtraction":
+      case "multiplication":
+      case "division":
+      case "gtlt":
+      case "counting":
+      case "skipcount":
+      case "operator":
+      case "doublehalf":
+      case "mathmix": renderMathQuiz(stage, data); break;
     }
   }
 
@@ -903,264 +914,6 @@
     stage.appendChild(tray);
   }
 
-  // ---------- 10. Memory Flip ----------
-  function renderMemory(stage, data) {
-    const cards = shuffle(data.pairs.flatMap(name => [name, name])).map((name, idx) => ({
-      id: idx,
-      name,
-      flipped: false,
-      matched: false
-    }));
-    const grid = document.createElement("div");
-    grid.className = `memory-grid cols-${data.pairs.length}`;
-
-    let firstCard = null;
-    let locked = false;
-    let matchedCount = 0;
-
-    cards.forEach(card => {
-      const button = document.createElement("button");
-      button.className = "mem-card";
-      button.type = "button";
-      button.setAttribute("aria-label", "Face-down card");
-      button.innerHTML = `
-        <span class="mem-inner">
-          <span class="mem-face mem-front">?</span>
-          <span class="mem-face mem-back">
-            <img src="${window.IMG_MAP[card.name]}" alt="${card.name}" />
-          </span>
-        </span>
-      `;
-      button.addEventListener("click", () => {
-        if (locked || card.flipped || card.matched) return;
-        sfx.tap();
-        card.flipped = true;
-        button.classList.add("flipped");
-        button.setAttribute("aria-label", card.name);
-
-        if (!firstCard) {
-          firstCard = { card, button };
-          return;
-        }
-
-        if (firstCard.card.name === card.name) {
-          firstCard.card.matched = true;
-          card.matched = true;
-          firstCard.button.classList.add("matched");
-          button.classList.add("matched");
-          sfx.good();
-          cheerMascot();
-          vibrate(28);
-          matchedCount++;
-          firstCard = null;
-          if (matchedCount === data.pairs.length) setTimeout(triggerWin, 450);
-          return;
-        }
-
-        locked = true;
-        const previous = firstCard;
-        firstCard = null;
-        sfx.wrong();
-        setTimeout(() => {
-          previous.card.flipped = false;
-          card.flipped = false;
-          previous.button.classList.remove("flipped");
-          button.classList.remove("flipped");
-          previous.button.setAttribute("aria-label", "Face-down card");
-          button.setAttribute("aria-label", "Face-down card");
-          locked = false;
-        }, 850);
-      });
-      grid.appendChild(button);
-    });
-
-    stage.appendChild(grid);
-  }
-
-  // ---------- 11. Letter & Number Tracing ----------
-  function renderTracing(stage, data) {
-    const prompt = document.createElement("div");
-    prompt.className = "prompt-ribbon";
-    prompt.textContent = data.hint;
-
-    const wrap = document.createElement("div");
-    wrap.className = "trace-wrap";
-    const guide = document.createElement("div");
-    guide.className = "trace-guide";
-    guide.textContent = data.ch;
-
-    const canvas = document.createElement("canvas");
-    canvas.className = "trace-canvas";
-    canvas.setAttribute("aria-label", `Trace ${data.ch}`);
-    wrap.appendChild(guide);
-    wrap.appendChild(canvas);
-
-    const controls = document.createElement("div");
-    controls.className = "trace-controls";
-    const meter = document.createElement("div");
-    meter.className = "trace-meter";
-    meter.setAttribute("role", "progressbar");
-    meter.setAttribute("aria-label", "Tracing progress");
-    meter.setAttribute("aria-valuemin", "0");
-    meter.setAttribute("aria-valuemax", "100");
-    const fill = document.createElement("div");
-    fill.className = "trace-meter-fill";
-    meter.appendChild(fill);
-
-    const clear = document.createElement("button");
-    clear.className = "candy-btn pink";
-    clear.type = "button";
-    clear.textContent = "Clear";
-    const done = document.createElement("button");
-    done.className = "candy-btn green";
-    done.type = "button";
-    done.textContent = "Done";
-    controls.append(meter, clear, done);
-    stage.append(prompt, wrap, controls);
-
-    const context = canvas.getContext("2d");
-    let drawing = false;
-    let distance = 0;
-    let previousPoint = null;
-    let completed = false;
-    const requiredDistance = 420;
-
-    function resizeCanvas() {
-      const rect = canvas.getBoundingClientRect();
-      const ratio = window.devicePixelRatio || 1;
-      canvas.width = Math.round(rect.width * ratio);
-      canvas.height = Math.round(rect.height * ratio);
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      context.lineCap = "round";
-      context.lineJoin = "round";
-      context.lineWidth = 12;
-      context.shadowBlur = 8;
-      context.shadowColor = "#f472b6";
-    }
-
-    function pointFromEvent(event) {
-      const rect = canvas.getBoundingClientRect();
-      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
-    }
-
-    function updateProgress() {
-      const progress = Math.min(100, Math.round((distance / requiredDistance) * 100));
-      fill.style.width = `${progress}%`;
-      meter.setAttribute("aria-valuenow", progress);
-    }
-
-    resizeCanvas();
-    canvas.addEventListener("pointerdown", event => {
-      event.preventDefault();
-      drawing = true;
-      previousPoint = pointFromEvent(event);
-      canvas.setPointerCapture(event.pointerId);
-    });
-    canvas.addEventListener("pointermove", event => {
-      if (!drawing || !previousPoint) return;
-      const point = pointFromEvent(event);
-      const length = Math.hypot(point.x - previousPoint.x, point.y - previousPoint.y);
-      distance += length;
-      context.strokeStyle = `hsl(${(distance * 2) % 360} 95% 58%)`;
-      context.beginPath();
-      context.moveTo(previousPoint.x, previousPoint.y);
-      context.lineTo(point.x, point.y);
-      context.stroke();
-      previousPoint = point;
-      updateProgress();
-    });
-    function stopDrawing() {
-      drawing = false;
-      previousPoint = null;
-    }
-    canvas.addEventListener("pointerup", stopDrawing);
-    canvas.addEventListener("pointercancel", stopDrawing);
-    clear.addEventListener("click", () => {
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      distance = 0;
-      updateProgress();
-      sfx.tap();
-    });
-    done.addEventListener("click", () => {
-      if (completed) return;
-      if (distance < requiredDistance) {
-        showToast("Keep tracing to fill the bar!", "#0ea5e9");
-        return;
-      }
-      completed = true;
-      sfx.good();
-      cheerMascot();
-      vibrate(30);
-      speak(`${data.ch}! Great tracing!`);
-      setTimeout(triggerWin, 450);
-    });
-
-  }
-
-  // ---------- 12. Word Builder ----------
-  function renderWords(stage, data) {
-    const image = document.createElement("img");
-    image.className = "word-hero-img";
-    image.src = window.IMG_MAP[data.img];
-    image.alt = data.img;
-
-    const slots = document.createElement("div");
-    slots.className = "word-slots-row";
-    const letters = data.word.split("");
-    const slotElements = letters.map(() => {
-      const slot = document.createElement("div");
-      slot.className = "word-slot";
-      slot.setAttribute("aria-label", "Empty letter slot");
-      slots.appendChild(slot);
-      return slot;
-    });
-
-    const tray = document.createElement("div");
-    tray.className = "tray-box";
-    const phonics = {
-      A: "ah", B: "buh", C: "kuh", D: "duh", E: "eh", F: "fff",
-      G: "guh", H: "huh", I: "ih", K: "kuh", L: "lll", M: "mmm",
-      N: "nnn", O: "oh", P: "puh", R: "rrr", S: "sss", T: "tuh",
-      U: "uh", Y: "yuh"
-    };
-    let nextLetter = 0;
-
-    shuffle([...letters, ...data.extras]).forEach(letter => {
-      const tile = document.createElement("button");
-      tile.className = "letter-tile-btn";
-      tile.type = "button";
-      tile.textContent = letter;
-      tile.setAttribute("aria-label", `Letter ${letter}`);
-      tile.addEventListener("click", () => {
-        if (tile.classList.contains("used")) return;
-        if (letter === letters[nextLetter]) {
-          tile.classList.add("used");
-          const slot = slotElements[nextLetter];
-          slot.textContent = letter;
-          slot.classList.add("filled");
-          slot.setAttribute("aria-label", `Letter ${letter}`);
-          nextLetter++;
-          sfx.good();
-          speak(`${letter}, ${phonics[letter] || letter}`);
-          if (nextLetter === letters.length) {
-            showToast(`${data.word}! Great spelling!`);
-            speak(data.word);
-            cheerMascot();
-            vibrate(30);
-            setTimeout(triggerWin, 500);
-          }
-        } else {
-          tile.classList.add("wrong");
-          sfx.wrong();
-          setTimeout(() => tile.classList.remove("wrong"), 360);
-        }
-      });
-      tray.appendChild(tile);
-    });
-
-    stage.append(image, slots, tray);
-  }
-
   // ---------- Parental Gate ----------
   function openParentalGate() {
     const a = 4 + Math.floor(Math.random() * 6);
@@ -1252,6 +1005,17 @@
     } else {
       renderHome();
     }
+  });
+
+
+  document.querySelectorAll(".cat-tab").forEach(tab => {
+    tab.addEventListener("click", () => {
+      sfx.tap();
+      activeCat = tab.dataset.cat;
+      document.querySelectorAll(".cat-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      renderHome();
+    });
   });
 
   // Boot!

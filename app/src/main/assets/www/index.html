@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MaggiKiddoplay3D — 144 Kids Learning Activities</title>
+  <title>MaggiKiddoplay3D — 264 Kids Learning Activities</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -41,13 +41,18 @@
           <div class="speech-bubble" id="mascot-speech">Hi! Pick a 3D game!</div>
         </div>
         <div class="hero-copy">
-          <div class="ribbon-pill">144+ OFFLINE 3D ACTIVITIES</div>
+          <div class="ribbon-pill">264+ OFFLINE 3D ACTIVITIES</div>
           <h2 class="hero-heading">Learn &amp; Play <span>3D!</span></h2>
           <p class="hero-sub">No Ads • Kid Safe • Ages 2 to 7</p>
         </div>
       </div>
 
-      <section id="world-grid" class="world-grid" aria-label="Activity Worlds"></section>
+      <div class="cat-tabs" id="cat-tabs">
+        <button class="cat-tab active" data-cat="all">All (264)</button>
+        <button class="cat-tab" data-cat="early">Early Learning (144)</button>
+        <button class="cat-tab" data-cat="math">Math Zone (120)</button>
+      </div>
+      <section id="world-grid" class="world-grid scrollable" aria-label="Activity Worlds"></section>
     </main>
 
     <!-- LEVEL SELECTOR (12 levels per world) -->
@@ -82,7 +87,7 @@
         <img src="assets/trophy.webp" alt="Trophy" class="trophy-hero-img" />
         <div>
           <h2 class="levels-title">Sticker &amp; Trophy Room</h2>
-          <p id="trophy-summary" class="levels-sub">Earn stars across all 144 activities!</p>
+          <p id="trophy-summary" class="levels-sub">Earn stars across all 264 activities!</p>
         </div>
       </div>
       <div id="trophy-grid" class="trophy-grid"></div>
@@ -128,7 +133,7 @@
             </div>
             <div class="setting-row">
               <span>Activities Completed</span>
-              <strong id="parent-progress">0 / 144</strong>
+              <strong id="parent-progress">0 / 264</strong>
             </div>
           </div>
           <div class="win-actions" style="margin-top:16px;">

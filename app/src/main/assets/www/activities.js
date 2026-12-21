@@ -1,4 +1,4 @@
-// KiddoPlay 3D — 12 Activity Worlds x 12 Levels = 144 Playable 3D Activities
+// KiddoPlay 3D — 22 Activity Worlds x 12 Levels = 264 Playable 3D Activities
 // 100% original content & bundled 3D Pixar-style WebP assets.
 
 window.WORLDS = [
@@ -120,6 +120,116 @@ window.WORLDS = [
     icon: "assets/cat.webp",
     bg: "meadow",
     gradient: "linear-gradient(135deg, #14b8a6, #0f766e)",
+    badge: "12 Levels"
+  },
+  {
+    id: "addition",
+    cat: "math",
+    title: "Addition Fun",
+    banner: "ADD THE NUMBERS",
+    desc: "12 levels from 1+2 to 9+8!",
+    icon: "assets/apple.webp",
+    bg: "meadow",
+    gradient: "linear-gradient(135deg, #22c55e, #15803d)",
+    badge: "12 Levels"
+  },
+  {
+    id: "subtraction",
+    cat: "math",
+    title: "Subtraction Fun",
+    banner: "SUBTRACT THE NUMBERS",
+    desc: "12 levels from 3−1 to 18−7!",
+    icon: "assets/strawberry.webp",
+    bg: "wood",
+    gradient: "linear-gradient(135deg, #ef4444, #b91c1c)",
+    badge: "12 Levels"
+  },
+  {
+    id: "multiplication",
+    cat: "math",
+    title: "Multiplication",
+    banner: "TIMES TABLES PRACTICE",
+    desc: "Times tables from ×2 to ×7!",
+    icon: "assets/bee.webp",
+    bg: "meadow",
+    gradient: "linear-gradient(135deg, #f59e0b, #b45309)",
+    badge: "12 Levels"
+  },
+  {
+    id: "division",
+    cat: "math",
+    title: "Division Basics",
+    banner: "FAIR SHARING DIVISION",
+    desc: "Share equally across 12 levels!",
+    icon: "assets/watermelon.webp",
+    bg: "wood",
+    gradient: "linear-gradient(135deg, #06b6d4, #0369a1)",
+    badge: "12 Levels"
+  },
+  {
+    id: "gtlt",
+    cat: "math",
+    title: "Greater / Less",
+    banner: "COMPARE NUMBERS (< > =)",
+    desc: "Pick the right math symbol!",
+    icon: "assets/ladybug.webp",
+    bg: "meadow",
+    gradient: "linear-gradient(135deg, #8b5cf6, #6d28d9)",
+    badge: "12 Levels"
+  },
+  {
+    id: "counting",
+    cat: "math",
+    title: "Counting 1–20",
+    banner: "COUNT THE 3D TOYS",
+    desc: "Count and tap the number!",
+    icon: "assets/duck.webp",
+    bg: "meadow",
+    gradient: "linear-gradient(135deg, #ec4899, #be185d)",
+    badge: "12 Levels"
+  },
+  {
+    id: "skipcount",
+    cat: "math",
+    title: "Skip Counting",
+    banner: "FIND THE NEXT NUMBER",
+    desc: "Jump by 2s, 3s, 4s, 5s & 10s!",
+    icon: "assets/frog.webp",
+    bg: "meadow",
+    gradient: "linear-gradient(135deg, #10b981, #047857)",
+    badge: "12 Levels"
+  },
+  {
+    id: "operator",
+    cat: "math",
+    title: "Missing Operator",
+    banner: "PICK +, −, OR ×",
+    desc: "Solve which sign fits best!",
+    icon: "assets/pepper.webp",
+    bg: "wood",
+    gradient: "linear-gradient(135deg, #fb923c, #c2410c)",
+    badge: "12 Levels"
+  },
+  {
+    id: "doublehalf",
+    cat: "math",
+    title: "Double & Half",
+    banner: "DOUBLE OR HALF?",
+    desc: "Quick mental math tricks!",
+    icon: "assets/honey_jar.webp",
+    bg: "wood",
+    gradient: "linear-gradient(135deg, #3b82f6, #1d4ed8)",
+    badge: "12 Levels"
+  },
+  {
+    id: "mathmix",
+    cat: "math",
+    title: "Math Quiz Mix",
+    banner: "MIXED MATH CHALLENGE",
+    desc: "Final +, −, ×, ÷ mix rounds!",
+    icon: "assets/trophy.webp",
+    bg: "meadow",
+    gradient: "linear-gradient(135deg, #eab308, #a16207)",
     badge: "12 Levels"
   }
 ];
@@ -392,5 +502,150 @@ window.ACTIVITIES = {
     { word: "GRAPE", img: "grapes", extras: ["M", "O"], speak: "Spell GRAPE!" }
   ]
 };
+
+
+// ---------- 10 NEW MATH WORLDS (120 MORE ACTIVITIES -> 264 TOTAL!) ----------
+Object.assign(window.ACTIVITIES, {
+  addition: [
+    { kind: "add", a: 1, b: 2, img: "apple", ans: 3, opts: [2, 3, 4] },
+    { kind: "add", a: 2, b: 2, img: "strawberry", ans: 4, opts: [3, 4, 5] },
+    { kind: "add", a: 3, b: 2, img: "frog", ans: 5, opts: [4, 5, 6] },
+    { kind: "add", a: 3, b: 3, img: "duck", ans: 6, opts: [5, 6, 7] },
+    { kind: "add", a: 4, b: 3, img: "bee", ans: 7, opts: [6, 7, 8] },
+    { kind: "add", a: 5, b: 3, img: "honey", ans: 8, opts: [7, 8, 9] },
+    { kind: "add", a: 5, b: 4, ans: 9, opts: [8, 9, 10] },
+    { kind: "add", a: 6, b: 4, ans: 10, opts: [9, 10, 11] },
+    { kind: "add", a: 7, b: 5, ans: 12, opts: [11, 12, 13] },
+    { kind: "add", a: 8, b: 6, ans: 14, opts: [13, 14, 15] },
+    { kind: "add", a: 9, b: 6, ans: 15, opts: [14, 15, 16] },
+    { kind: "add", a: 9, b: 8, ans: 17, opts: [16, 17, 18] }
+  ],
+  subtraction: [
+    { kind: "sub", a: 3, b: 1, img: "apple", ans: 2, opts: [1, 2, 3] },
+    { kind: "sub", a: 4, b: 2, img: "strawberry", ans: 2, opts: [1, 2, 3] },
+    { kind: "sub", a: 5, b: 2, img: "duck", ans: 3, opts: [2, 3, 4] },
+    { kind: "sub", a: 6, b: 3, img: "frog", ans: 3, opts: [2, 3, 4] },
+    { kind: "sub", a: 7, b: 2, img: "bee", ans: 5, opts: [4, 5, 6] },
+    { kind: "sub", a: 8, b: 3, img: "honey", ans: 5, opts: [4, 5, 6] },
+    { kind: "sub", a: 9, b: 4, ans: 5, opts: [4, 5, 6] },
+    { kind: "sub", a: 10, b: 3, ans: 7, opts: [6, 7, 8] },
+    { kind: "sub", a: 12, b: 5, ans: 7, opts: [6, 7, 8] },
+    { kind: "sub", a: 14, b: 6, ans: 8, opts: [7, 8, 9] },
+    { kind: "sub", a: 16, b: 7, ans: 9, opts: [8, 9, 10] },
+    { kind: "sub", a: 18, b: 7, ans: 11, opts: [10, 11, 12] }
+  ],
+  multiplication: [
+    { kind: "mul", a: 2, b: 2, ans: 4, opts: [2, 4, 6] },
+    { kind: "mul", a: 2, b: 3, ans: 6, opts: [4, 6, 8] },
+    { kind: "mul", a: 2, b: 4, ans: 8, opts: [6, 8, 10] },
+    { kind: "mul", a: 3, b: 2, ans: 6, opts: [5, 6, 9] },
+    { kind: "mul", a: 3, b: 3, ans: 9, opts: [6, 9, 12] },
+    { kind: "mul", a: 3, b: 4, ans: 12, opts: [9, 12, 15] },
+    { kind: "mul", a: 4, b: 3, ans: 12, opts: [8, 12, 16] },
+    { kind: "mul", a: 4, b: 4, ans: 16, opts: [12, 16, 20] },
+    { kind: "mul", a: 5, b: 3, ans: 15, opts: [10, 15, 20] },
+    { kind: "mul", a: 5, b: 5, ans: 25, opts: [20, 25, 30] },
+    { kind: "mul", a: 6, b: 4, ans: 24, opts: [20, 24, 28] },
+    { kind: "mul", a: 7, b: 3, ans: 21, opts: [18, 21, 24] }
+  ],
+  division: [
+    { kind: "div", a: 4, b: 2, ans: 2, opts: [1, 2, 3] },
+    { kind: "div", a: 6, b: 2, ans: 3, opts: [2, 3, 4] },
+    { kind: "div", a: 8, b: 2, ans: 4, opts: [3, 4, 5] },
+    { kind: "div", a: 9, b: 3, ans: 3, opts: [2, 3, 4] },
+    { kind: "div", a: 10, b: 2, ans: 5, opts: [4, 5, 6] },
+    { kind: "div", a: 12, b: 3, ans: 4, opts: [3, 4, 5] },
+    { kind: "div", a: 12, b: 4, ans: 3, opts: [2, 3, 4] },
+    { kind: "div", a: 15, b: 3, ans: 5, opts: [4, 5, 6] },
+    { kind: "div", a: 16, b: 4, ans: 4, opts: [3, 4, 5] },
+    { kind: "div", a: 20, b: 5, ans: 4, opts: [3, 4, 5] },
+    { kind: "div", a: 24, b: 6, ans: 4, opts: [3, 4, 6] },
+    { kind: "div", a: 45, b: 5, ans: 9, opts: [7, 8, 9] }
+  ],
+  gtlt: [
+    { kind: "cmp", a: 5, b: 2, ans: ">" },
+    { kind: "cmp", a: 3, b: 7, ans: "<" },
+    { kind: "cmp", a: 4, b: 4, ans: "=" },
+    { kind: "cmp", a: 9, b: 6, ans: ">" },
+    { kind: "cmp", a: 2, b: 8, ans: "<" },
+    { kind: "cmp", a: 10, b: 10, ans: "=" },
+    { kind: "cmp", a: 14, b: 11, ans: ">" },
+    { kind: "cmp", a: 8, b: 15, ans: "<" },
+    { kind: "cmp", a: 12, b: 12, ans: "=" },
+    { kind: "cmp", a: 19, b: 13, ans: ">" },
+    { kind: "cmp", a: 16, b: 20, ans: "<" },
+    { kind: "cmp", a: 25, b: 25, ans: "=" }
+  ],
+  counting: [
+    { kind: "cnt", count: 3, img: "apple", opts: [2, 3, 4] },
+    { kind: "cnt", count: 4, img: "duck", opts: [3, 4, 5] },
+    { kind: "cnt", count: 5, img: "frog", opts: [4, 5, 6] },
+    { kind: "cnt", count: 6, img: "bee", opts: [5, 6, 7] },
+    { kind: "cnt", count: 7, img: "strawberry", opts: [6, 7, 8] },
+    { kind: "cnt", count: 8, img: "honey", opts: [7, 8, 9] },
+    { kind: "cnt", count: 9, img: "ladybug", opts: [8, 9, 10] },
+    { kind: "cnt", count: 10, img: "ball", opts: [9, 10, 11] },
+    { kind: "cnt", count: 11, img: "grapes", opts: [10, 11, 12] },
+    { kind: "cnt", count: 12, img: "turtle", opts: [11, 12, 13] },
+    { kind: "cnt", count: 14, img: "bunny", opts: [13, 14, 15] },
+    { kind: "cnt", count: 16, img: "watermelon", opts: [15, 16, 17] }
+  ],
+  skipcount: [
+    { kind: "skip", seq: [2, 4, 6], ans: 8, opts: [7, 8, 9] },
+    { kind: "skip", seq: [4, 6, 8], ans: 10, opts: [9, 10, 12] },
+    { kind: "skip", seq: [3, 6, 9], ans: 12, opts: [11, 12, 13] },
+    { kind: "skip", seq: [6, 9, 12], ans: 15, opts: [14, 15, 16] },
+    { kind: "skip", seq: [4, 8, 12], ans: 16, opts: [14, 16, 18] },
+    { kind: "skip", seq: [5, 10, 15], ans: 20, opts: [18, 20, 25] },
+    { kind: "skip", seq: [10, 15, 20], ans: 25, opts: [22, 25, 30] },
+    { kind: "skip", seq: [10, 20, 30], ans: 40, opts: [35, 40, 50] },
+    { kind: "skip", seq: [20, 30, 40], ans: 50, opts: [45, 50, 60] },
+    { kind: "skip", seq: [6, 12, 18], ans: 24, opts: [22, 24, 26] },
+    { kind: "skip", seq: [7, 14, 21], ans: 28, opts: [25, 28, 30] },
+    { kind: "skip", seq: [100, 90, 80], ans: 70, opts: [60, 70, 75] }
+  ],
+  operator: [
+    { kind: "op", a: 2, b: 3, res: 5, ans: "+" },
+    { kind: "op", a: 5, b: 2, res: 3, ans: "−" },
+    { kind: "op", a: 3, b: 2, res: 6, ans: "×" },
+    { kind: "op", a: 4, b: 4, res: 8, ans: "+" },
+    { kind: "op", a: 9, b: 4, res: 5, ans: "−" },
+    { kind: "op", a: 4, b: 3, res: 12, ans: "×" },
+    { kind: "op", a: 6, b: 5, res: 11, ans: "+" },
+    { kind: "op", a: 10, b: 6, res: 4, ans: "−" },
+    { kind: "op", a: 5, b: 4, res: 20, ans: "×" },
+    { kind: "op", a: 7, b: 8, res: 15, ans: "+" },
+    { kind: "op", a: 15, b: 7, res: 8, ans: "−" },
+    { kind: "op", a: 6, b: 3, res: 18, ans: "×" }
+  ],
+  doublehalf: [
+    { kind: "textq", q: "Double 2 = ?", ans: 4, opts: [3, 4, 6] },
+    { kind: "textq", q: "Double 3 = ?", ans: 6, opts: [5, 6, 8] },
+    { kind: "textq", q: "Double 4 = ?", ans: 8, opts: [6, 8, 10] },
+    { kind: "textq", q: "Double 5 = ?", ans: 10, opts: [8, 10, 12] },
+    { kind: "textq", q: "Double 6 = ?", ans: 12, opts: [10, 12, 14] },
+    { kind: "textq", q: "Double 8 = ?", ans: 16, opts: [14, 16, 18] },
+    { kind: "textq", q: "Half of 4 = ?", ans: 2, opts: [1, 2, 3] },
+    { kind: "textq", q: "Half of 6 = ?", ans: 3, opts: [2, 3, 4] },
+    { kind: "textq", q: "Half of 10 = ?", ans: 5, opts: [4, 5, 6] },
+    { kind: "textq", q: "Half of 12 = ?", ans: 6, opts: [5, 6, 7] },
+    { kind: "textq", q: "Half of 16 = ?", ans: 8, opts: [7, 8, 9] },
+    { kind: "textq", q: "Half of 20 = ?", ans: 10, opts: [8, 10, 12] }
+  ],
+  mathmix: [
+    { kind: "add", a: 4, b: 5, ans: 9, opts: [8, 9, 10] },
+    { kind: "sub", a: 9, b: 3, ans: 6, opts: [5, 6, 7] },
+    { kind: "mul", a: 3, b: 4, ans: 12, opts: [10, 12, 14] },
+    { kind: "div", a: 12, b: 4, ans: 3, opts: [2, 3, 4] },
+    { kind: "add", a: 8, b: 7, ans: 15, opts: [14, 15, 16] },
+    { kind: "sub", a: 15, b: 6, ans: 9, opts: [8, 9, 10] },
+    { kind: "mul", a: 5, b: 4, ans: 20, opts: [15, 20, 25] },
+    { kind: "div", a: 18, b: 3, ans: 6, opts: [5, 6, 7] },
+    { kind: "cmp", a: 17, b: 14, ans: ">" },
+    { kind: "op", a: 6, b: 4, res: 24, ans: "×" },
+    { kind: "skip", seq: [5, 10, 15], ans: 20, opts: [18, 20, 22] },
+    { kind: "mul", a: 6, b: 5, ans: 30, opts: [25, 30, 35] }
+  ]
+});
 
 window.IMG_MAP = IMG;
