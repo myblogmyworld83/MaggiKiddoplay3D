@@ -37,7 +37,6 @@ jobs:
           chmod +x ./gradlew
 
       - name: Decode Release Keystore (optional)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
