@@ -915,6 +915,305 @@
   }
 
   // ---------- Parental Gate ----------
+  
+  // ---------- 10. Memory Flip ----------
+  function renderMemory(stage, data) {
+    const ribbon = document.createElement("div");
+    ribbon.className = "prompt-ribbon";
+    ribbon.textContent = `Match All ${data.pairs.length} Pairs!`;
+    stage.appendChild(ribbon);
+
+    const deck = shuffle([...data.pairs, ...data.pairs]);
+    const grid = document.createElement("div");
+    const cols = data.pairs.length === 2 ? 2 : (data.pairs.length === 3 ? 3 : 4);
+    grid.className = `memory-grid cols-${cols}`;
+
+    let first = null;
+    let lock = false;
+    let matchedPairs = 0;
+
+    deck.forEach(name => {
+      const card = document.createElement("div");
+      card.className = "mem-card";
+      card.dataset.name = name;
+      card.innerHTML = `
+        <div class="mem-inner">
+          <div class="mem-face mem-front">?</div>
+          <div class="mem-face mem-back"><img src="${window.IMG_MAP[name]}" alt="${name}" /></div>
+        </div>
+      `;
+      card.addEventListener("click", () => {
+        if (lock || card.classList.contains("flipped") || card.classList.contains("matched")) return;
+        sfx.tap();
+        vibrate(14);
+        card.classList.add("flipped");
+        if (!first) {
+          first = card;
+          return;
+        }
+        if (first.dataset.name === card.dataset.name) {
+          first.classList.add("matched");
+          card.classList.add("matched");
+          sfx.good(); cheerMascot(); vibrate(28);
+          showToast("Pair Found! ★");
+          first = null;
+          matchedPairs++;
+          if (matchedPairs === data.pairs.length) setTimeout(triggerWin, 520);
+        } else {
+          lock = true;
+          sfx.wrong();
+          const a = first, b = card;
+          first = null;
+          setTimeout(() => {
+            a.classList.remove("flipped");
+            b.classList.remove("flipped");
+            lock = false;
+          }, 700);
+        }
+      });
+      grid.appendChild(card);
+    });
+    stage.appendChild(grid);
+  }
+
+  // ---------- 11. Letter & Number Tracing ----------
+  function renderTracing(stage, data) {
+    const ribbon = document.createElement("div");
+    ribbon.className = "prompt-ribbon";
+    ribbon.textContent = `${data.hint} — Trace "${data.ch}"!`;
+    stage.appendChild(ribbon);
+
+    const wrap = document.createElement("div");
+    wrap.className = "trace-wrap";
+    wrap.innerHTML = `<div class="trace-guide">${data.ch}</div>`;
+
+    const canvas = document.createElement("canvas");
+    canvas.className = "trace-canvas";
+    canvas.width = 320;
+    canvas.height = 248;
+    wrap.appendChild(canvas);
+    stage.appendChild(wrap);
+
+    const controls = document.createElement("div");
+    controls.className = "trace-controls";
+    controls.innerHTML = `
+      <div class="trace-meter"><div id="trace-fill" class="trace-meter-fill"></div></div>
+      <button id="btn-trace-clear" class="candy-btn blue small">↻ Clear</button>
+      <button id="btn-trace-done" class="candy-btn green small">Done ✓</button>
+    `;
+    stage.appendChild(controls);
+
+    const ctx = canvas.getContext("2d");
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 18;
+
+    let drawing = false;
+    let strokes = 0;
+    let won = false;
+    let hue = 0;
+
+    function getPt(e) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - r.left) * (canvas.width / r.width),
+        y: (e.clientY - r.top) * (canvas.height / r.height)
+      };
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      e.preventDefault();
+      drawing = true;
+      const p = getPt(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!drawing || won) return;
+      e.preventDefault();
+      const p = getPt(e);
+      hue = (hue + 6) % 360;
+      ctx.strokeStyle = `hsl(${hue}, 92%, 52%)`;
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      strokes++;
+      const pct = Math.min(100, Math.round((strokes / 45) * 100));
+      const fill = document.getElementById("trace-fill");
+      if (fill) fill.style.width = `${pct}%`;
+      if (strokes >= 55 && !won) {
+        won = true;
+        sfx.good(); cheerMascot(); vibrate(30);
+        setTimeout(triggerWin, 420);
+      }
+    });
+    window.addEventListener("pointerup", () => { drawing = false; });
+
+    controls.querySelector("#btn-trace-clear").addEventListener("click", () => {
+      sfx.tap();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      strokes = 0;
+      const fill = document.getElementById("trace-fill");
+      if (fill) fill.style.width = "0%";
+    });
+    controls.querySelector("#btn-trace-done").addEventListener("click", () => {
+      if (strokes < 10) {
+        showToast("Trace the shape first!", "#ef4444");
+        sfx.wrong();
+        return;
+      }
+      if (!won) { won = true; triggerWin(); }
+    });
+  }
+
+  // ---------- 12. Word Builder ----------
+  function renderWords(stage, data) {
+    const board = document.createElement("div");
+    board.className = "board-box board-white";
+    const hero = document.createElement("img");
+    hero.src = window.IMG_MAP[data.img];
+    hero.className = "word-hero-img";
+    board.appendChild(hero);
+
+    const slotsRow = document.createElement("div");
+    slotsRow.className = "word-slots-row";
+    const letters = data.word.split("");
+    let pos = 0;
+
+    const slotEls = letters.map(() => {
+      const s = document.createElement("div");
+      s.className = "word-slot";
+      s.textContent = "_";
+      slotsRow.appendChild(s);
+      return s;
+    });
+    board.appendChild(slotsRow);
+    stage.appendChild(board);
+
+    const tray = document.createElement("div");
+    tray.className = "tray-box";
+    const tiles = shuffle([...letters, ...data.extras]);
+
+    tiles.forEach(ch => {
+      const btn = document.createElement("button");
+      btn.className = "letter-tile-btn";
+      btn.textContent = ch;
+      btn.addEventListener("click", () => {
+        if (pos >= letters.length) return;
+        if (ch === letters[pos]) {
+          slotEls[pos].textContent = ch;
+          slotEls[pos].classList.add("filled");
+          btn.classList.add("used");
+          sfx.good(); vibrate(20);
+          speak(ch);
+          pos++;
+          if (pos === letters.length) {
+            cheerMascot();
+            showToast(`${data.word}! Awesome!`);
+            setTimeout(() => speak(`${data.word}!`), 260);
+            setTimeout(triggerWin, 720);
+          }
+        } else {
+          btn.classList.add("wrong");
+          sfx.wrong();
+          setTimeout(() => btn.classList.remove("wrong"), 320);
+        }
+      });
+      tray.appendChild(btn);
+    });
+    stage.appendChild(tray);
+  }
+
+  // ---------- Universal Math Zone Renderer (120+ Math Levels) ----------
+  function renderMathQuiz(stage, data) {
+    let promptText = "";
+    let answer = data.ans;
+    let choices = data.opts || [];
+
+    const board = document.createElement("div");
+    board.className = "board-box";
+
+    if (data.kind === "add") {
+      promptText = `${data.a} plus ${data.b} equals?`;
+      board.innerHTML = `<div class="mq-expr">${data.a} + ${data.b} = ?</div>`;
+      if (data.img) {
+        const vr = document.createElement("div"); vr.className = "mq-visual-row";
+        for (let i = 0; i < data.a; i++) vr.innerHTML += `<img src="${window.IMG_MAP[data.img]}" />`;
+        vr.innerHTML += `<span class="math-op" style="font-size:28px;margin:0 4px;">+</span>`;
+        for (let i = 0; i < data.b; i++) vr.innerHTML += `<img src="${window.IMG_MAP[data.img]}" />`;
+        board.appendChild(vr);
+      }
+    } else if (data.kind === "sub") {
+      promptText = `${data.a} minus ${data.b} equals?`;
+      board.innerHTML = `<div class="mq-expr">${data.a} − ${data.b} = ?</div>`;
+      if (data.img) {
+        const vr = document.createElement("div"); vr.className = "mq-visual-row";
+        for (let i = 0; i < data.a; i++) {
+          vr.innerHTML += `<img src="${window.IMG_MAP[data.img]}" class="${i >= data.a - data.b ? "crossed" : ""}" />`;
+        }
+        board.appendChild(vr);
+      }
+    } else if (data.kind === "mul") {
+      promptText = `${data.a} times ${data.b} equals?`;
+      board.innerHTML = `<div class="mq-expr">${data.a} × ${data.b} = ?</div>`;
+    } else if (data.kind === "div") {
+      promptText = `${data.a} divided by ${data.b} equals?`;
+      board.innerHTML = `<div class="mq-expr">${data.a} ÷ ${data.b} = ?</div>`;
+    } else if (data.kind === "cmp") {
+      promptText = `Compare ${data.a} and ${data.b}!`;
+      choices = ["<", "=", ">"];
+      board.innerHTML = `<div class="mq-compare-box">
+        <div class="mq-num-card">${data.a}</div>
+        <div class="mq-sym-slot" id="cmp-slot">?</div>
+        <div class="mq-num-card">${data.b}</div>
+      </div>`;
+    } else if (data.kind === "cnt") {
+      promptText = `Count all the pictures!`;
+      const vr = document.createElement("div"); vr.className = "mq-visual-row";
+      for (let i = 0; i < data.count; i++) vr.innerHTML += `<img src="${window.IMG_MAP[data.img]}" style="width:52px;height:52px;" />`;
+      board.appendChild(vr);
+      answer = data.count;
+    } else if (data.kind === "skip") {
+      promptText = `What number comes next?`;
+      board.innerHTML = `<div class="mq-expr">${data.seq.join(" , ")} , ?</div>`;
+    } else if (data.kind === "op") {
+      promptText = `Which sign makes ${data.a} and ${data.b} equal ${data.res}?`;
+      choices = ["+", "−", "×"];
+      board.innerHTML = `<div class="mq-expr">${data.a} <span style="color:#d97706;">?</span> ${data.b} = ${data.res}</div>`;
+    } else if (data.kind === "textq") {
+      promptText = data.q;
+      board.innerHTML = `<div class="mq-expr">${data.q}</div>`;
+    }
+
+    speak(promptText);
+    stage.appendChild(board);
+
+    const tray = document.createElement("div");
+    tray.className = "tray-box mq-choices";
+    shuffle(choices).forEach(val => {
+      const btn = document.createElement("button");
+      btn.className = "mq-btn";
+      btn.textContent = val;
+      btn.addEventListener("click", () => {
+        if (val === answer) {
+          btn.classList.add("correct");
+          const slot = document.getElementById("cmp-slot");
+          if (slot) slot.textContent = val;
+          sfx.good(); cheerMascot(); vibrate(28);
+          showToast(`${val}! Correct! ★`);
+          setTimeout(triggerWin, 460);
+        } else {
+          btn.classList.add("wrong");
+          sfx.wrong();
+          setTimeout(() => btn.classList.remove("wrong"), 340);
+        }
+      });
+      tray.appendChild(btn);
+    });
+    stage.appendChild(tray);
+  }
+
   function openParentalGate() {
     const a = 4 + Math.floor(Math.random() * 6);
     const b = 3 + Math.floor(Math.random() * 6);

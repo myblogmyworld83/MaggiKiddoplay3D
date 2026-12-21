@@ -1,4 +1,4 @@
-// KiddoPlay 3D — 22 Activity Worlds x 12 Levels = 264 Playable 3D Activities
+// KiddoPlay 3D — 9 Activity Worlds x 12 Levels = 108 Playable 3D Activities
 // 100% original content & bundled 3D Pixar-style WebP assets.
 
 window.WORLDS = [
@@ -127,7 +127,7 @@ window.WORLDS = [
     cat: "math",
     title: "Addition Fun",
     banner: "ADD THE NUMBERS",
-    desc: "12 levels from 1+2 to 9+8!",
+    desc: "12 levels from 1+1 to 9+8!",
     icon: "assets/apple.webp",
     bg: "meadow",
     gradient: "linear-gradient(135deg, #22c55e, #15803d)",
@@ -149,7 +149,7 @@ window.WORLDS = [
     cat: "math",
     title: "Multiplication",
     banner: "TIMES TABLES PRACTICE",
-    desc: "Times tables from ×2 to ×7!",
+    desc: "Fun ×2 to ×10 tables!",
     icon: "assets/bee.webp",
     bg: "meadow",
     gradient: "linear-gradient(135deg, #f59e0b, #b45309)",
