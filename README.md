@@ -1,9 +1,9 @@
-# MaggiKiddoplay3D — 264 Kids Learning Activities (Play Store & GitHub Ready)
+# MaggiKiddoplay3D — 1,950 Kids Learning Activities (Play Store & GitHub Ready)
 
 An offline Android educational app featuring 100% original 3D Pixar-style illustrations and **108 interactive learning activities** (9 Worlds × 12 Levels).
 
 ## Features
-- **264+ Activities (22 Worlds × 12 Levels)**:
+- **1,950 Activities (39 Worlds × 50 Progressive Levels)**:
   1. **Missing Numbers**: Drag 3D honey jars under the bees to complete number sequences.
   2. **Complete the Picture**: Match missing animal halves and geometric shape cutouts in fruits/vegetables.
   3. **Count & Compare**: Find the biggest/smallest object and choose which side has more or fewer.
@@ -21,7 +21,7 @@ An offline Android educational app featuring 100% original 3D Pixar-style illust
 ## How to Build APK & AAB via GitHub
 1. Create a new GitHub repository (e.g., `MaggiKiddoplay3D`).
 2. Open **Code → Codespaces → Create codespace on main** (in Chrome Desktop site mode if using an Android tablet).
-3. Upload `MaggiKiddoplay3D-v1.2-GitHub-Ready.zip` into the Codespaces file explorer.
+3. Upload `MaggiKiddoplay3D-v2.1-1950Activities.zip` into the Codespaces file explorer.
 4. Paste this command into the **Chat with Copilot** panel:
    ```
    Run this in terminal: for f in MaggiKiddoplay3D*.zip; do unzip -o "$f" && rm -f "$f"; done && git add . && git commit -m "Add MaggiKiddoplay3D app" && git push
