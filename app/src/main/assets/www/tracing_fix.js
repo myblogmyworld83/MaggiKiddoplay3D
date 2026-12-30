@@ -1,6 +1,6 @@
 // MaggiKiddoplay3D v2.1 — ACCURATE Pixel-Mask Letter & Number Tracing Engine
 // Fixes the bug where simply tapping the canvas marked the letter as "Correct!".
-// Kids must actually trace along >= 95% of the real glyph outline before winning.
+// Kids must actually trace every checkpoint along the real glyph outline before winning.
 
 window.renderTracingAccurate = function (stage, data, ctx) {
   const { sfx, vibrate, speak, showToast, cheerMascot, triggerWin } = ctx;
@@ -84,7 +84,7 @@ window.renderTracingAccurate = function (stage, data, ctx) {
 
   function markCoverage(px, py) {
     let hitCount = 0;
-    const radius = 22;
+    const radius = 14;
     const r2 = radius * radius;
     for (let i = 0; i < checkpoints.length; i++) {
       const cp = checkpoints[i];
@@ -95,16 +95,16 @@ window.renderTracingAccurate = function (stage, data, ctx) {
       }
       if (cp.hit) hitCount++;
     }
-    const pct = Math.min(100, Math.round((hitCount / totalCp) * 100));
+    const pct = Math.floor((hitCount / totalCp) * 100);
     const fill = controls.querySelector("#trace-fill");
     const pctEl = controls.querySelector("#trace-pct");
     if (fill) fill.style.width = `${pct}%`;
     if (pctEl) pctEl.textContent = `${pct}%`;
-    return pct;
+    return { pct, hitCount };
   }
 
-  function finishIfComplete(pct) {
-    if (pct >= 95 && !won) {
+  function finishIfComplete(hitCount) {
+    if (hitCount === totalCp && !won) {
       won = true;
       sfx.good();
       cheerMascot();
@@ -139,9 +139,9 @@ window.renderTracingAccurate = function (stage, data, ctx) {
     const mx = (lastPt.x + p.x) / 2;
     const my = (lastPt.y + p.y) / 2;
     markCoverage(mx, my);
-    const pct = markCoverage(p.x, p.y);
+    const { hitCount } = markCoverage(p.x, p.y);
     lastPt = p;
-    finishIfComplete(pct);
+    finishIfComplete(hitCount);
   });
 
   function stopDraw() { drawing = false; lastPt = null; }
@@ -157,8 +157,8 @@ window.renderTracingAccurate = function (stage, data, ctx) {
   controls.querySelector("#btn-trace-done").addEventListener("click", () => {
     let hitCount = 0;
     for (let i = 0; i < checkpoints.length; i++) if (checkpoints[i].hit) hitCount++;
-    const pct = Math.round((hitCount / totalCp) * 100);
-    if (pct < 95) {
+    const pct = Math.floor((hitCount / totalCp) * 100);
+    if (hitCount !== totalCp) {
       sfx.wrong();
       showToast(`Keep tracing ${data.ch}! (${pct}% done)`, "#f59e0b");
       speak(`Keep tracing the letter ${data.ch}.`);
