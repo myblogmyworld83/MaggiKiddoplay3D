@@ -1,6 +1,6 @@
 // MaggiKiddoplay3D v2.1 — ACCURATE Pixel-Mask Letter & Number Tracing Engine
 // Fixes the bug where simply tapping the canvas marked the letter as "Correct!".
-// Kids must actually trace along >= 70% of the real glyph outline before winning.
+// Kids must actually trace along >= 95% of the real glyph outline before winning.
 
 window.renderTracingAccurate = function (stage, data, ctx) {
   const { sfx, vibrate, speak, showToast, cheerMascot, triggerWin } = ctx;
@@ -63,6 +63,17 @@ window.renderTracingAccurate = function (stage, data, ctx) {
   let won = false;
   let hue = 0;
 
+  function resetProgress() {
+    for (let i = 0; i < checkpoints.length; i++) checkpoints[i].hit = false;
+    won = false;
+    const fill = document.getElementById("trace-fill");
+    const pctEl = document.getElementById("trace-pct");
+    if (fill) fill.style.width = "0%";
+    if (pctEl) pctEl.textContent = "0%";
+  }
+
+  resetProgress();
+
   function getPt(e) {
     const r = canvas.getBoundingClientRect();
     return {
@@ -93,7 +104,7 @@ window.renderTracingAccurate = function (stage, data, ctx) {
   }
 
   function finishIfComplete(pct) {
-    if (pct >= 72 && !won) {
+    if (pct >= 95 && !won) {
       won = true;
       sfx.good();
       cheerMascot();
@@ -140,19 +151,14 @@ window.renderTracingAccurate = function (stage, data, ctx) {
   controls.querySelector("#btn-trace-clear").addEventListener("click", () => {
     sfx.tap();
     gctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (let i = 0; i < checkpoints.length; i++) checkpoints[i].hit = false;
-    won = false;
-    const fill = document.getElementById("trace-fill");
-    const pctEl = document.getElementById("trace-pct");
-    if (fill) fill.style.width = "0%";
-    if (pctEl) pctEl.textContent = "0%";
+    resetProgress();
   });
 
   controls.querySelector("#btn-trace-done").addEventListener("click", () => {
     let hitCount = 0;
     for (let i = 0; i < checkpoints.length; i++) if (checkpoints[i].hit) hitCount++;
     const pct = Math.round((hitCount / totalCp) * 100);
-    if (pct < 65) {
+    if (pct < 95) {
       sfx.wrong();
       showToast(`Keep tracing ${data.ch}! (${pct}% done)`, "#f59e0b");
       speak(`Keep tracing the letter ${data.ch}.`);
