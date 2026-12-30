@@ -152,7 +152,7 @@ window.renderTracingAccurate = function (stage, data, ctx) {
 
   function markCoverage(px, py) {
     let hitCount = 0;
-    const radius = 16;
+    const radius = 12;
     const r2 = radius * radius;
     for (let i = 0; i < checkpoints.length; i++) {
       const cp = checkpoints[i];
@@ -186,7 +186,7 @@ window.renderTracingAccurate = function (stage, data, ctx) {
   }
 
   function finishIfComplete(hitCount) {
-    if (hitCount / totalCp >= 0.92 && !won) {
+    if (hitCount === totalCp && !won) {
       won = true;
       const fill = controls.querySelector("#trace-fill");
       const pctEl = controls.querySelector("#trace-pct");
@@ -240,7 +240,7 @@ window.renderTracingAccurate = function (stage, data, ctx) {
     let hitCount = 0;
     for (let i = 0; i < checkpoints.length; i++) if (checkpoints[i].hit) hitCount++;
     const pct = Math.floor((hitCount / totalCp) * 100);
-    if (pct < 92) {
+    if (hitCount !== totalCp) {
       sfx.wrong();
       showToast(`Keep tracing ${data.ch}! (${pct}% done)`, "#f59e0b");
       speak(`Keep tracing the letter ${data.ch}.`);
