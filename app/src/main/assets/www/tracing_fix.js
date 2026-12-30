@@ -31,7 +31,6 @@ window.renderTracingAccurate = function (stage, data, ctx) {
   `;
   stage.appendChild(controls);
 
-  // Build hidden glyph mask checkpoints so ONLY tracing on the actual letter counts!
   const maskCanvas = document.createElement("canvas");
   maskCanvas.width = 320;
   maskCanvas.height = 248;
@@ -42,13 +41,64 @@ window.renderTracingAccurate = function (stage, data, ctx) {
   mctx.textBaseline = "middle";
   mctx.fillText(data.ch, 160, 128);
 
-  const imgData = mctx.getImageData(0, 0, 320, 248).data;
+  const width = maskCanvas.width;
+  const height = maskCanvas.height;
+  const imgData = mctx.getImageData(0, 0, width, height).data;
+  const skeleton = new Uint8Array(width * height);
+  for (let i = 0; i < skeleton.length; i++) {
+    if (imgData[i * 4 + 3] > 120) skeleton[i] = 1;
+  }
+
+  // Thin the filled glyph to its stroke centerline using Zhang-Suen thinning.
+  let changed;
+  do {
+    changed = false;
+    for (let pass = 0; pass < 2; pass++) {
+      const remove = [];
+      for (let y = 1; y < height - 1; y++) {
+        for (let x = 1; x < width - 1; x++) {
+          const index = y * width + x;
+          if (!skeleton[index]) continue;
+
+          const neighbors = [
+            skeleton[index - width],
+            skeleton[index - width + 1],
+            skeleton[index + 1],
+            skeleton[index + width + 1],
+            skeleton[index + width],
+            skeleton[index + width - 1],
+            skeleton[index - 1],
+            skeleton[index - width - 1]
+          ];
+          const neighborCount = neighbors.reduce((sum, value) => sum + value, 0);
+          if (neighborCount < 2 || neighborCount > 6) continue;
+
+          let transitions = 0;
+          for (let i = 0; i < neighbors.length; i++) {
+            if (neighbors[i] === 0 && neighbors[(i + 1) % neighbors.length] === 1) {
+              transitions++;
+            }
+          }
+          if (transitions !== 1) continue;
+
+          const [north, , east, , south, , west] = neighbors;
+          const removable = pass === 0
+            ? north * east * south === 0 && east * south * west === 0
+            : north * east * west === 0 && north * south * west === 0;
+          if (removable) remove.push(index);
+        }
+      }
+      if (remove.length) {
+        changed = true;
+        for (const index of remove) skeleton[index] = 0;
+      }
+    }
+  } while (changed);
+
   const checkpoints = [];
-  const step = 10; // sample every 10px along the actual glyph
-  for (let y = 0; y < 248; y += step) {
-    for (let x = 0; x < 320; x += step) {
-      const alpha = imgData[(y * 320 + x) * 4 + 3];
-      if (alpha > 120) checkpoints.push({ x, y, hit: false });
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      if (skeleton[y * width + x]) checkpoints.push({ x, y, hit: false });
     }
   }
   const totalCp = Math.max(1, checkpoints.length);
@@ -82,19 +132,29 @@ window.renderTracingAccurate = function (stage, data, ctx) {
     };
   }
 
-  function markCoverage(px, py) {
+  function markCoverage(from, to) {
     let hitCount = 0;
-    const radius = 14;
+    const radius = gctx.lineWidth * 0.75;
     const r2 = radius * radius;
+    const dx = to.x - from.x;
+    const dy = to.y - from.y;
+    const lengthSquared = dx * dx + dy * dy;
+
     for (let i = 0; i < checkpoints.length; i++) {
       const cp = checkpoints[i];
       if (!cp.hit) {
-        const dx = cp.x - px;
-        const dy = cp.y - py;
-        if (dx * dx + dy * dy <= r2) cp.hit = true;
+        const t = lengthSquared === 0
+          ? 0
+          : Math.max(0, Math.min(1, ((cp.x - from.x) * dx + (cp.y - from.y) * dy) / lengthSquared));
+        const nearestX = from.x + t * dx;
+        const nearestY = from.y + t * dy;
+        const offsetX = cp.x - nearestX;
+        const offsetY = cp.y - nearestY;
+        if (offsetX * offsetX + offsetY * offsetY <= r2) cp.hit = true;
       }
       if (cp.hit) hitCount++;
     }
+
     const pct = Math.floor((hitCount / totalCp) * 100);
     const fill = controls.querySelector("#trace-fill");
     const pctEl = controls.querySelector("#trace-pct");
@@ -121,7 +181,7 @@ window.renderTracingAccurate = function (stage, data, ctx) {
     gctx.beginPath();
     gctx.moveTo(lastPt.x, lastPt.y);
     // Just touching starts the stroke — never auto-wins!
-    markCoverage(lastPt.x, lastPt.y);
+    markCoverage(lastPt, lastPt);
   });
 
   canvas.addEventListener("pointermove", e => {
@@ -135,11 +195,7 @@ window.renderTracingAccurate = function (stage, data, ctx) {
     gctx.lineTo(p.x, p.y);
     gctx.stroke();
 
-    // Sample midpoint for fast finger swipes
-    const mx = (lastPt.x + p.x) / 2;
-    const my = (lastPt.y + p.y) / 2;
-    markCoverage(mx, my);
-    const { hitCount } = markCoverage(p.x, p.y);
+    const { hitCount } = markCoverage(lastPt, p);
     lastPt = p;
     finishIfComplete(hitCount);
   });
@@ -158,7 +214,7 @@ window.renderTracingAccurate = function (stage, data, ctx) {
     let hitCount = 0;
     for (let i = 0; i < checkpoints.length; i++) if (checkpoints[i].hit) hitCount++;
     const pct = Math.floor((hitCount / totalCp) * 100);
-    if (pct < 100) {
+    if (hitCount !== totalCp) {
       sfx.wrong();
       showToast(`Keep tracing ${data.ch}! (${pct}% done)`, "#f59e0b");
       speak(`Keep tracing the letter ${data.ch}.`);
