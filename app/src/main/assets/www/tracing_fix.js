@@ -158,7 +158,7 @@ window.renderTracingAccurate = function (stage, data, ctx) {
     let hitCount = 0;
     for (let i = 0; i < checkpoints.length; i++) if (checkpoints[i].hit) hitCount++;
     const pct = Math.floor((hitCount / totalCp) * 100);
-    if (hitCount !== totalCp) {
+    if (pct < 100) {
       sfx.wrong();
       showToast(`Keep tracing ${data.ch}! (${pct}% done)`, "#f59e0b");
       speak(`Keep tracing the letter ${data.ch}.`);
