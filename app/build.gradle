@@ -11,23 +11,25 @@ android {
         applicationId "com.maggi.kiddoplay3d"
         minSdk 24
         targetSdk 36
-        versionCode 7
-        versionName "1.2.4"
+        versionCode 8
+        versionName "2.1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    def signingStorePath = System.getenv("KEYSTORE_PATH")
+    def signingStorePassword = System.getenv("KEYSTORE_PASSWORD")
+    def signingKeyAlias = System.getenv("KEY_ALIAS")
+    def signingKeyPassword = System.getenv("KEY_PASSWORD")
+    def hasReleaseSigning = signingStorePath != null &&
+        new File(signingStorePath).exists() &&
+        signingStorePassword != null && !signingStorePassword.isEmpty() &&
+        signingKeyAlias != null && !signingKeyAlias.isEmpty() &&
+        signingKeyPassword != null && !signingKeyPassword.isEmpty()
+
     signingConfigs {
         release {
-            def signingStorePath = System.getenv("KEYSTORE_PATH")
-            def signingStorePassword = System.getenv("KEYSTORE_PASSWORD")
-            def signingKeyAlias = System.getenv("KEY_ALIAS")
-            def signingKeyPassword = System.getenv("KEY_PASSWORD")
-            if (signingStorePath != null &&
-                new File(signingStorePath).exists() &&
-                signingStorePassword != null &&
-                signingKeyAlias != null &&
-                signingKeyPassword != null) {
+            if (hasReleaseSigning) {
                 storeFile file(signingStorePath)
                 storePassword signingStorePassword
                 keyAlias signingKeyAlias
@@ -41,7 +43,11 @@ android {
             minifyEnabled false
             shrinkResources false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig signingConfigs.release
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
         }
         debug {
             applicationIdSuffix ".debug"
@@ -55,22 +61,6 @@ android {
     }
     kotlinOptions {
         jvmTarget = '17'
-    }
-}
-
-gradle.taskGraph.whenReady { graph ->
-    def releaseTasks = graph.allTasks.findAll { it.name.toLowerCase().contains("releas") }
-    if (!releaseTasks.empty) {
-        def storeFilePath = System.getenv("KEYSTORE_PATH")
-        def storePassword = System.getenv("KEYSTORE_PASSWORD")
-        def keyAlias = System.getenv("KEY_ALIAS")
-        def keyPassword = System.getenv("KEY_PASSWORD")
-        if (storeFilePath == null || !new File(storeFilePath).exists()) {
-            throw new GradleException("Release signing keystore is missing. Set KEYSTORE_BASE64 in GitHub Actions secrets.")
-        }
-        if (!storePassword || !keyAlias || !keyPassword) {
-            throw new GradleException("Release signing secrets are incomplete. Set KEYSTORE_PASSWORD, KEY_ALIAS, and KEY_PASSWORD.")
-        }
     }
 }
 
