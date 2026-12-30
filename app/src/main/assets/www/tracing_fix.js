@@ -66,8 +66,8 @@ window.renderTracingAccurate = function (stage, data, ctx) {
   function resetProgress() {
     for (let i = 0; i < checkpoints.length; i++) checkpoints[i].hit = false;
     won = false;
-    const fill = document.getElementById("trace-fill");
-    const pctEl = document.getElementById("trace-pct");
+    const fill = controls.querySelector("#trace-fill");
+    const pctEl = controls.querySelector("#trace-pct");
     if (fill) fill.style.width = "0%";
     if (pctEl) pctEl.textContent = "0%";
   }
@@ -96,8 +96,8 @@ window.renderTracingAccurate = function (stage, data, ctx) {
       if (cp.hit) hitCount++;
     }
     const pct = Math.min(100, Math.round((hitCount / totalCp) * 100));
-    const fill = document.getElementById("trace-fill");
-    const pctEl = document.getElementById("trace-pct");
+    const fill = controls.querySelector("#trace-fill");
+    const pctEl = controls.querySelector("#trace-pct");
     if (fill) fill.style.width = `${pct}%`;
     if (pctEl) pctEl.textContent = `${pct}%`;
     return pct;
