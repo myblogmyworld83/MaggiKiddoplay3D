@@ -1,6 +1,6 @@
 // MaggiKiddoplay3D v2.1 — ACCURATE Pixel-Mask Letter & Number Tracing Engine
 // Fixes the bug where simply tapping the canvas marked the letter as "Correct!".
-// Kids must actually trace every checkpoint along the real glyph outline before winning.
+// Kids must actually trace every checkpoint along the glyph centerline before winning.
 
 window.renderTracingAccurate = function (stage, data, ctx) {
   const { sfx, vibrate, speak, showToast, cheerMascot, triggerWin } = ctx;
