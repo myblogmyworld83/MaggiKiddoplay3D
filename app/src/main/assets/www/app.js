@@ -36,7 +36,7 @@
   }
   function worldDoneCount(worldId) {
     let c = 0;
-    for (let i = 0; i < 12; i++) if (state.completed[`${worldId}_${i}`]) c++;
+    for (let i = 0; i < 50; i++) if (state.completed[`${worldId}_${i}`]) c++;
     return c;
   }
 
@@ -144,7 +144,7 @@
     document.getElementById("toggle-tts").className = `candy-btn small ${state.tts ? "green" : "pink"}`;
     document.getElementById("toggle-sfx").textContent = state.sfx ? "ON" : "OFF";
     document.getElementById("toggle-sfx").className = `candy-btn small ${state.sfx ? "green" : "pink"}`;
-    document.getElementById("parent-progress").textContent = `${totalDone()} / 264`;
+    document.getElementById("parent-progress").textContent = `${totalDone()} / 1950`;
   }
 
   function setScreen(name) {
@@ -168,9 +168,9 @@
   function renderHome() {
     const grid = document.getElementById("world-grid");
     grid.innerHTML = "";
-    window.WORLDS.filter(w => activeCat === "all" || (activeCat === "math" ? w.cat === "math" : w.cat !== "math")).forEach(w => {
+    window.WORLDS.filter(w => activeCat === "all" || (activeCat === "early" ? !w.cat : w.cat === activeCat)).forEach(w => {
       const done = worldDoneCount(w.id);
-      const pct = Math.round((done / 12) * 100);
+      const pct = Math.round((done / 50) * 100);
       const card = document.createElement("button");
       card.className = "world-card";
       card.style.background = w.gradient;
@@ -178,7 +178,7 @@
         <div class="world-icon-wrap"><img src="${w.icon}" alt="${w.title}" /></div>
         <div class="world-info">
           <div class="world-title">${w.title}</div>
-          <div class="world-meta">${done} / 12 Done • ${w.badge}</div>
+          <div class="world-meta">${done} / 50 Done • ${w.badge}</div>
           <div class="world-progress"><div class="world-progress-fill" style="width:${pct}%"></div></div>
         </div>
       `;
@@ -199,11 +199,14 @@
     document.getElementById("levels-world-desc").textContent = world.desc;
     const grid = document.getElementById("levels-grid");
     grid.innerHTML = "";
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 50; i++) {
       const stars = state.completed[`${world.id}_${i}`] || 0;
       const btn = document.createElement("button");
-      btn.className = `lvl-btn ${stars > 0 ? "done" : ""}`;
+      const dCls = i < 18 ? "easy" : (i < 34 ? "med" : "hard");
+      const dLbl = i < 18 ? "EASY" : (i < 34 ? "MEDIUM" : "HARD");
+      btn.className = `lvl-btn ${dCls} ${stars > 0 ? "done" : ""}`;
       btn.innerHTML = `
+        <span class="lvl-diff">${dLbl}</span>
         <span class="lvl-num">${i + 1}</span>
         <span class="lvl-stars">${"★".repeat(stars)}${"☆".repeat(3 - stars)}</span>
       `;
@@ -229,13 +232,13 @@
 
     const overlay = document.getElementById("win-overlay");
     document.getElementById("win-title").textContent =
-      currentLevelIdx === 11 ? "World Complete!" : "Awesome Job!";
+      currentLevelIdx === 49 ? "World Champion! 50/50!" : (window.randomPraise ? window.randomPraise() : "Awesome Job!");
     document.getElementById("win-sub").textContent =
       `${currentWorld.title} — Level ${currentLevelIdx + 1} Complete!`;
     document.getElementById("btn-win-next").textContent =
-      currentLevelIdx === 11 ? "All Games →" : "Next Level →";
+      currentLevelIdx === 49 ? "All Games →" : "Next Level →";
     overlay.classList.remove("hidden");
-    speak("Awesome job! You earned three stars!");
+    const _pr = window.randomPraise ? window.randomPraise() : "Awesome job!"; speak(`${_pr} You earned three stars!`);
 
     const conf = document.getElementById("confetti-layer");
     conf.innerHTML = "";
@@ -255,7 +258,7 @@
   function renderTrophies() {
     document.getElementById("top-title").textContent = "Trophy Room";
     document.getElementById("trophy-summary").textContent =
-      `${totalDone()} of 264 activities completed • ${totalStars()} / 792 Stars!`;
+      `${totalDone()} of 1,950 activities completed • ${totalStars()} / 5,850 Stars!`;
     const grid = document.getElementById("trophy-grid");
     grid.innerHTML = "";
     window.WORLDS.forEach(w => {
@@ -267,7 +270,7 @@
         <img src="${w.icon}" alt="${w.title}" />
         <div>
           <div class="trophy-card-title">${w.title}</div>
-          <div class="trophy-card-sub">${done}/12 Levels • ${unlocked ? "Sticker Unlocked! ★" : "Complete 3 to unlock"}</div>
+          <div class="trophy-card-sub">${done}/50 Levels • ${unlocked ? "Sticker Unlocked! ★" : "Complete 3 to unlock"}</div>
         </div>
       `;
       grid.appendChild(card);
@@ -338,7 +341,7 @@
     const gameScreen = document.getElementById("screen-game");
     gameScreen.className = `screen active screen-${world.bg}`;
     document.getElementById("top-title").textContent = world.title;
-    document.getElementById("level-pill").textContent = `Level ${idx + 1} / 12`;
+    document.getElementById("level-pill").textContent = `Level ${idx + 1} / 50`;
     document.getElementById("bottom-banner-text").textContent = world.banner;
 
     const stage = document.getElementById("game-stage");
@@ -358,7 +361,7 @@
       case "shadow": renderMatchGame(stage, data, "shadow"); break;
       case "math": renderMath(stage, data); break;
       case "memory": renderMemory(stage, data); break;
-      case "tracing": renderTracing(stage, data); break;
+      case "tracing": window.renderTracingAccurate(stage, data, { sfx, vibrate, speak, showToast, cheerMascot, triggerWin }); break;
       case "words": renderWords(stage, data); break;
       case "addition":
       case "subtraction":
@@ -370,6 +373,9 @@
       case "operator":
       case "doublehalf":
       case "mathmix": renderMathQuiz(stage, data); break;
+      default:
+        if (window.EXTRAS_RENDER && window.EXTRAS_RENDER(world.id, stage, data, { sfx, vibrate, speak, showToast, cheerMascot, triggerWin, shuffle })) break;
+        break;
     }
   }
 
@@ -1299,7 +1305,7 @@
   });
   document.getElementById("btn-win-next").addEventListener("click", () => {
     document.getElementById("win-overlay").classList.add("hidden");
-    if (currentLevelIdx < 11) {
+    if (currentLevelIdx < 49) {
       startLevel(currentWorld, currentLevelIdx + 1);
     } else {
       renderHome();

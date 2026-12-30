@@ -1361,3 +1361,24 @@ html, body {
   padding-bottom: 12px;
   touch-action: pan-y;
 }
+
+
+/* ---------- v2.1 SCROLLABLE 50-LEVEL GRID ---------- */
+.levels-grid {
+  grid-template-columns: repeat(5, 1fr) !important;
+  grid-template-rows: none !important;
+  grid-auto-rows: 74px !important;
+  overflow-y: auto !important;
+  max-height: calc(100vh - 150px);
+  padding: 4px 6px 18px !important;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+}
+.lvl-btn.easy { background: linear-gradient(180deg, #38bdf8, #0284c7); box-shadow: 0 5px 0 #075985; }
+.lvl-btn.med  { background: linear-gradient(180deg, #fbbf24, #d97706); box-shadow: 0 5px 0 #92400e; }
+.lvl-btn.hard { background: linear-gradient(180deg, #f472b6, #db2777); box-shadow: 0 5px 0 #9d174d; }
+.lvl-btn.done { background: linear-gradient(180deg, #4ade80, #16a34a) !important; box-shadow: 0 5px 0 #15803d !important; }
+.lvl-diff { font-size: 9px; font-weight: 900; letter-spacing: 0.4px; opacity: 0.92; text-transform: uppercase; }
+@media (max-width: 720px) {
+  .levels-grid { grid-template-columns: repeat(4, 1fr) !important; }
+}
